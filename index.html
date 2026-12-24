@@ -37,13 +37,62 @@
 <div class="side"><span>POWER · DC 3V</span><button id="flip">CAMBIAR LADO A/B ↻</button><span>MADE FOR MUSIC</span></div></section>
 <p class="hint">Tus archivos se reproducen directamente desde el teléfono. No se suben a ningún servidor.</p><audio id="audio" preload="metadata"></audio></main>
 <script>
+<script>
 const $=id=>document.getElementById(id),audio=$('audio');let tracks=[],index=0,mode='stop',rewTimer=null,ffTimer=null,side='A';
 const fmt=s=>{if(!isFinite(s)||s<0)s=0;return `${String(Math.floor(s/60)).padStart(2,'0')}:${String(Math.floor(s%60)).padStart(2,'0')}`};
 function toast(t){$('toast').textContent=t}
-function render(){const playing=mode==='play'||mode==='ff'||mode==='rew';const left=$('left'),right=$('right');left.className='reel left-reel '+(playing?'spin':'')+(mode==='ff'?' fast':'')+(mode==='rew'?' fast reverse':'');right.className='reel '+(playing?'spin':'')+(mode==='ff'?' fast':'')+(mode==='rew'?' fast reverse':'');$('led').classList.toggle('on',playing);$('state').textContent=mode.toUpperCase();$('mode').textContent=mode==='play'?'PLAYING':mode==='ff'?'FAST FORWARD':mode==='rew'?'REWIND':mode==='pause'?'PAUSED':'READY';$('play').innerHTML=(mode==='play'?'Ⅱ':'▶')+'<small>'+(mode==='play'?'PAUSE':'PLAY')+'</small>';update();}
-function update(){const duration=audio.duration||0,progress=duration?Math.max(0,Math.min(1,audio.currentTime/duration)):0;$('current').textContent=fmt(audio.currentTime);$('duration').textContent=fmt(duration);$('fill').style.width=(progress*100)+'%';const leftSize=(94-progress*36).toFixed(1);const rightSize=(58+progress*36).toFixed(1);$('packLeft').style.setProperty('--pack',leftSize);$('packRight').style.setProperty('--pack',rightSize);const tilt=((progress-0.5)*2.4).toFixed(2);$('tapeLine').style.transform=`rotate(${tilt}deg)`;$('tapeUpperL').style.transform=`rotate(${(-16+progress*7).toFixed(1)}deg)`;$('tapeUpperR').style.transform=`rotate(${(9+progress*7).toFixed(1)}deg)`;}
-function load(i,autoplay=false){if(!tracks.length)return;index=(i+tracks.length)%tracks.length;audio.src=tracks[index].url;$('song').textContent=tracks[index].name;$('tapeTitle').textContent=`TRACK ${String(index+1).padStart(2,'0')} — ${tracks[index].name}`;audio.load();mode='stop';render();if(autoplay)audio.play().then(()=>{mode='play';render()}).catch(()=>toast('No se pudo reproducir este archivo'));}
-$('files').addEventListener('change',e=>{const chosen=[...e.target.files];if(!chosen.length)return;tracks.forEach(t=>URL.revokeObjectURL(t.url));tracks=chosen.map(f=>({name:f.name.replace(/\.[^/.]+$/,''),url:URL.createObjectURL(f)}));load(0,true);toast(`${tracks.length} archivo(s) cargado(s)`);});
+function render(){
+  const playing=mode==='play'||mode==='ff'||mode==='rew';
+  const left=$('left'),right=$('right');
+  left.className='reel left-reel '+(playing?'spin':'')+(mode==='ff'?' fast':'')+(mode==='rew'?' fast reverse':'');
+  right.className='reel '+(playing?'spin':'')+(mode==='ff'?' fast':'')+(mode==='rew'?' fast reverse':'');
+  $('led').classList.toggle('on',playing);
+  $('state').textContent=mode.toUpperCase();
+  $('mode').textContent=mode==='play'?'PLAYING':mode==='ff'?'FAST FORWARD':mode==='rew'?'REWIND':mode==='pause'?'PAUSED':'READY';
+  $('play').innerHTML=(mode==='play'?'Ⅱ':'▶')+'<small>'+(mode==='play'?'PAUSE':'PLAY')+'</small>';
+  update();
+}
+function update(){
+  const duration=audio.duration||0,progress=duration?Math.max(0,Math.min(1,audio.currentTime/duration)):0;
+  $('current').textContent=fmt(audio.currentTime);
+  $('duration').textContent=fmt(duration);
+  $('fill').style.width=(progress*100)+'%';
+  const leftSize=(94-progress*36).toFixed(1);
+  const rightSize=(58+progress*36).toFixed(1);
+  $('packLeft').style.setProperty('--pack',leftSize);
+  $('packRight').style.setProperty('--pack',rightSize);
+  const tilt=((progress-0.5)*2.4).toFixed(2);
+  $('tapeLine').style.transform=`rotate(${tilt}deg)`;
+  $('tapeUpperL').style.transform=`rotate(${(-16+progress*7).toFixed(1)}deg)`;
+  $('tapeUpperR').style.transform=`rotate(${(9+progress*7).toFixed(1)}deg)`;
+}
+function load(i,autoplay=false){
+  if(!tracks.length)return;
+  index=(i+tracks.length)%tracks.length;
+  audio.src=tracks[index].url;
+  $('song').textContent=tracks[index].name;
+  $('tapeTitle').textContent=`TRACK ${String(index+1).padStart(2,'0')} — ${tracks[index].name}`;
+  audio.load();mode='stop';render();
+  if(autoplay)audio.play().then(()=>{mode='play';render()}).catch(()=>toast('No se pudo reproducir este archivo'));
+}
+$('files').addEventListener('change',e=>{
+  const chosen=[...e.target.files];if(!chosen.length)return;
+  tracks.forEach(t=>URL.revokeObjectURL(t.url));
+  tracks=chosen.map(f=>({name:f.name.replace(/\.[^/.]+$/,''),url:URL.createObjectURL(f)}));
+  load(0,true);toast(`${tracks.length} archivo(s) cargado(s)`);
+});
 $('play').onclick=()=>{if(!tracks.length){$('files').click();return}if(mode==='play'){audio.pause();mode='pause'}else{audio.play().then(()=>{mode='play';render()}).catch(()=>toast('No se pudo iniciar la reproducción'));}render()};
 $('prev').onclick=()=>{if(audio.currentTime>3){audio.currentTime=0;mode='play';audio.play()}else load(index-1,true);render()};
 $('next').onclick=()=>load(index+1,true);
+function stopSeek(){clearInterval(rewTimer);clearInterval(ffTimer);rewTimer=ffTimer=null;if(mode==='rew'||mode==='ff'){mode='pause';render()}}
+$('rew').onpointerdown=()=>{if(!tracks.length)return;stopSeek();mode='rew';audio.pause();rewTimer=setInterval(()=>{audio.currentTime=Math.max(0,audio.currentTime-2)},120);render()};
+$('ff').onpointerdown=()=>{if(!tracks.length)return;stopSeek();mode='ff';audio.pause();ffTimer=setInterval(()=>{audio.currentTime=Math.min(audio.duration||0,audio.currentTime+3)},120);render()};
+['rew','ff'].forEach(id=>{['pointerup','pointerleave','pointercancel'].forEach(ev=>$(id).addEventListener(ev,stopSeek))});
+$('flip').onclick=()=>{side=side==='A'?'B':'A';$('sideLabel').textContent='SIDE '+side;const box=$('cassetteBox');box.classList.add('flip-anim');setTimeout(()=>box.classList.remove('flip-anim'),250);toast('Lado '+side+' seleccionado')};
+$('volume').oninput=e=>{audio.volume=+e.target.value;$('volVal').textContent=Math.round(audio.volume*100)+'%'};
+audio.volume=.8;audio.ontimeupdate=update;audio.onloadedmetadata=update;audio.onended=()=>load(index+1,true);audio.onerror=()=>toast('Formato no compatible o archivo no disponible');
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+render();
+</script>
+</body>
+</html>

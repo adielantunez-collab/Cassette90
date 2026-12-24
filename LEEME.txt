@@ -1,0 +1,19 @@
+CASSETTE 90 — primera versión
+
+Contenido:
+- index.html: reproductor y controles
+- manifest.webmanifest: datos para instalación PWA
+- sw.js: caché para uso sin conexión después de la primera carga
+- icon.svg: icono
+
+Cómo probar:
+1. Extrae la carpeta en tu computadora o súbela a un hosting estático que use HTTPS.
+2. Abre la dirección HTTPS desde Chrome en Android.
+3. Menú ⋮ > Instalar aplicación (o Añadir a pantalla de inicio, según Chrome).
+4. Abre CASSETTE 90 y pulsa ELEGIR ARCHIVOS MP3.
+
+Notas:
+- La aplicación no sube los audios; usa archivos locales elegidos por el usuario.
+- La primera carga necesita conexión. Después, el service worker guarda los archivos de la app.
+- El rebobinado y avance rápido se simulan moviendo la posición de reproducción. Los carretes giran visualmente.
+- Es una PWA instalable, no un APK nativo. Para distribuir un APK se necesitaría empaquetarla y firmarla por separado.

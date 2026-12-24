@@ -37,7 +37,6 @@
 <div class="side"><span>POWER · DC 3V</span><button id="flip">CAMBIAR LADO A/B ↻</button><span>MADE FOR MUSIC</span></div></section>
 <p class="hint">Tus archivos se reproducen directamente desde el teléfono. No se suben a ningún servidor.</p><audio id="audio" preload="metadata"></audio></main>
 <script>
-<script>
 const $=id=>document.getElementById(id),audio=$('audio');let tracks=[],index=0,mode='stop',rewTimer=null,ffTimer=null,side='A';
 const fmt=s=>{if(!isFinite(s)||s<0)s=0;return `${String(Math.floor(s/60)).padStart(2,'0')}:${String(Math.floor(s%60)).padStart(2,'0')}`};
 function toast(t){$('toast').textContent=t}
